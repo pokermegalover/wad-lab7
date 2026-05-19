@@ -1,0 +1,35 @@
+name: Lab 7
+
+# Trigger the pipeline only on push (and pull requests) to the "test" branch
+on:
+  push:
+    branches: [ "test" ]
+  pull_request:
+    branches: [ "test" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Grant execute permission for Gradle Wrapper
+        run: chmod +x gradlew
+
+      # Removed the plain 'build' step and replaced it with the specific test step
+      # Set GitHub secrets and read them in the pipeline (for the environmentTest)
+      - name: Run backend tests
+        env:
+          MY_SECRET_KEY: ${{ secrets.MY_SECRET_KEY }}
+        run: ./gradlew test
+
+      # Run the Jacoco report in the pipeline
+      - name: Generate Jacoco Report
+        run: ./gradlew jacocoTestReport
